@@ -12,9 +12,9 @@ export default defineConfig(({ isSsrBuild }) => ({
     dirStyle: 'nested',
     formatting: 'minify',
     includedRoutes(paths, routes) {
-      // Documentation sections are hash-based; only / is a real HTML route.
+      // Guides remain hash-based except the standalone Webhooks page.
       // /linked redirects to / and the catch-all must never be prerendered.
-      return paths.filter(path => path === '/')
+      return paths.filter(path => path === '/' || path === '/webhooks/')
     },
     onFinished() { generateSitemap({ hostname: 'https://docs.wessaal.com/' }) }
   },

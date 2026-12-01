@@ -6,6 +6,8 @@ import {
   Search, Server, ShieldCheck, Terminal, X, Zap,
 } from '@lucide/vue'
 import EndpointSection from './EndpointSection.vue'
+import WebhooksGuide from './WebhooksGuide.vue'
+const props = defineProps({ initialSection: { type: String, default: 'overview' } })
 import { DOC_SECTIONS, ENDPOINTS, PERMISSIONS } from '../data/docs'
 
 const BASE_URL = 'https://app.wessaal.com/integration/v1'
@@ -16,7 +18,7 @@ const endpointGroups = groupNames
   .map(name => ({ name, items: endpoints.filter(item => item.group === name) }))
   .filter(group => group.items.length)
 
-const activeId = ref('overview')
+const activeId = ref(props.initialSection)
 const sidebarOpen = ref(false)
 const searchOpen = ref(false)
 const searchQuery = ref('')
@@ -24,6 +26,7 @@ const searchInput = ref(null)
 const copied = ref(false)
 const collapsedGroups = ref({})
 const searchItems = [
+  { id: 'webhooks', title: 'Webhooks', desc: 'Workspace events, retries, signature HMAC security', group: 'Guides' },
   ...docs.map(item => ({ id: item.id, title: item.title, desc: item.summary, group: 'Guides' })),
   ...endpoints.map(item => ({ id: item.id, title: item.title, desc: item.method + ' ' + item.path, group: item.group, method: item.method })),
 ]
@@ -43,6 +46,10 @@ const nextPage = computed(() => index.value < searchItems.length - 1 ? searchIte
 
 function navigate(id) {
   if (!searchItems.some(item => item.id === id)) id = 'overview'
+  if (typeof window !== 'undefined' && (id === 'webhooks' || props.initialSection === 'webhooks')) {
+    window.location.assign(id === 'webhooks' ? '/webhooks/' : '/#' + id)
+    return
+  }
   activeId.value = id
   sidebarOpen.value = false
   searchOpen.value = false
@@ -53,6 +60,7 @@ function navigate(id) {
   }
 }
 function syncHash() {
+  if (props.initialSection === 'webhooks') return
   const id = decodeURIComponent(window.location.hash.slice(1))
   if (searchItems.some(item => item.id === id)) activeId.value = id
 }
@@ -141,6 +149,7 @@ onBeforeUnmount(() => {
             <button :class="['sidebar-item', { selected: activeId === 'quickstart' }]" @click="navigate('quickstart')"><Zap :size="17" /><span>Quickstart</span></button>
             <button :class="['sidebar-item', { selected: activeId === 'responses' }]" @click="navigate('responses')"><ShieldCheck :size="17" /><span>Responses & errors</span></button>
           </div>
+          <div class="sidebar-group"><p class="sidebar-group-label">EVENTS</p><a href="/webhooks/" :class="['sidebar-item', { selected: activeId === 'webhooks' }]"><Zap :size="17" /><span>Webhooks</span></a></div>
           <div class="sidebar-group reference-group">
             <div class="sidebar-reference-heading"><p class="sidebar-group-label">API REFERENCE</p><span>{{ endpoints.length }}</span></div>
             <div v-for="group in endpointGroups" :key="group.name" class="endpoint-nav-group">
@@ -162,7 +171,8 @@ onBeforeUnmount(() => {
       </aside>
 
       <main id="docs-content" class="developer-content">
-        <template v-if="activeEndpoint">
+        <template v-if="activeId === 'webhooks'"><WebhooksGuide /></template>
+        <template v-else-if="activeEndpoint">
           <EndpointSection :key="activeEndpoint.id" :section="activeEndpoint" />
         </template>
         <template v-else-if="isHome">
@@ -199,6 +209,7 @@ onBeforeUnmount(() => {
                 </button>
               </div>
 
+              <a href="/webhooks/" class="getting-started-link"><span class="start-icon"><Zap :size="20" /></span><span class="start-copy"><strong>Receive webhook events</strong><small>Configure endpoints, verify signatures and handle retries.</small></span><ArrowRight :size="17" /></a>
               <h2 class="section-title lower-title">API essentials</h2>
               <div class="essentials-grid">
                 <div class="essential-item"><Server :size="18" /><strong>REST API</strong><p>Make HTTPS requests using JSON payloads.</p></div>
@@ -293,7 +304,7 @@ onBeforeUnmount(() => {
           </div>
         </template>
 
-        <div v-if="prevPage || nextPage" class="docs-pagination">
+        <div v-if="activeId !== 'webhooks' && (prevPage || nextPage)" class="docs-pagination">
           <button type="button" v-if="prevPage" @click="navigate(prevPage.id)"><span>PREVIOUS</span><strong><ChevronRight class="flip-arrow" :size="15" /> {{ prevPage.title }}</strong></button>
           <span v-else />
           <button type="button" v-if="nextPage" @click="navigate(nextPage.id)"><span>NEXT</span><strong>{{ nextPage.title }} <ChevronRight :size="15" /></strong></button>
