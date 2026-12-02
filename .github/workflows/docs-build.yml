@@ -20,6 +20,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --no-audit --no-fund
+      - run: node --test tests/seo-ssg-config.test.mjs
       - run: npm run build
       - run: node scripts/check-ssg-output.mjs
       - run: node scripts/check-webhook-examples.mjs

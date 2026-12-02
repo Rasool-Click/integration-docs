@@ -3,8 +3,8 @@ import { useHead } from '@unhead/vue'
 import { useRoute } from 'vue-router'
 const route = useRoute()
 const isWebhooks = () => route.path.replace(/\/$/, '') === '/webhooks'
-const title = () => isWebhooks() ? 'Webhooks — Linked Devices' : 'API Documentation'
-const description = () => isWebhooks() ? 'Workspace webhooks: event payloads, delivery retries, endpoint management and HMAC-SHA256 signature verification for WESSAAL Linked Devices.' : 'WESSAAL developer documentation: authentication, quickstart, API endpoints and code examples.'
+const title = () => isWebhooks() ? 'Official WhatsApp Platform Webhooks' : 'API Documentation'
+const description = () => isWebhooks() ? 'Official WhatsApp Platform callback verification with HMAC-SHA256.' : 'WESSAAL Cloud developer guidance for authorized WhatsApp Business Platform integrations.'
 const canonical = () => isWebhooks() ? 'https://docs.wessaal.com/webhooks/' : 'https://docs.wessaal.com/'
 
 useHead(() => ({
