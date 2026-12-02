@@ -10,7 +10,7 @@ test("docs must invoke the SSG CLI rather than the SPA-only Vite build", () => {
   assert.match(read("src/main.js"), /ViteSSG\(/);
   assert.match(read("vite.config.js"), /onFinished\(\)/);
   assert.match(read("vite.config.js"), /generateSitemap\(/);
-  assert.match(read("vite.config.js"), /return paths\.filter\(path => path === '\/'\)/);
+  assert.ok(read('vite.config.js').includes("path === '/' || path === '/webhooks/'"));
 });
 
 test("robots declares public sitemap and production nginx returns 404 for unknown routes", () => {
